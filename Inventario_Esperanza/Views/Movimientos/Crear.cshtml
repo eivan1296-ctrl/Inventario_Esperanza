@@ -1,0 +1,129 @@
+﻿@model Inventario_Esperanza.Models.Movimiento
+
+@{
+    ViewBag.Title = "Registrar Movimiento";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Contenedor principal con margen seguro a las orillas */
+    .content-wrapper {
+        padding: 30px 40px;
+        max-width: 800px;
+    }
+
+    /* Tarjeta estilizada estilo maqueta */
+    .form-card {
+        background-color: #ffffff;
+        border-radius: 12px;
+        padding: 32px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .form-title {
+        color: #1f2937;
+        font-weight: 700;
+        font-size: 1.5rem;
+        margin-bottom: 24px;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.9rem;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-control-custom {
+        border-radius: 8px;
+        border: 1px solid #d1d5db;
+        padding: 10px 14px;
+        width: 100%;
+        font-size: 0.95rem;
+        transition: border-color 0.15s ease-in-out;
+    }
+
+        .form-control-custom:focus {
+            border-color: #223e32;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 62, 50, 0.1);
+        }
+
+    /* Botón verde idéntico al del logo/navbar */
+    .btn-green-submit {
+        background-color: #223e32;
+        color: #ffffff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 24px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+        .btn-green-submit:hover {
+            background-color: #162a22;
+            color: #ffffff;
+        }
+
+    .btn-cancel {
+        color: #6b7280;
+        text-decoration: none;
+        font-weight: 500;
+        font-size: 0.95rem;
+        margin-left: 16px;
+    }
+
+        .btn-cancel:hover {
+            color: #374151;
+        }
+</style>
+
+<div class="content-wrapper">
+    <div class="form-card">
+        <h2 class="form-title">Registrar Movimiento</h2>
+
+        @using (Html.BeginForm())
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="form-horizontal">
+                @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                <!-- Selección de Producto -->
+                <div class="mb-4">
+                    <label class="form-label-custom">Producto</label>
+                    @Html.DropDownList("ProductoId", null, "-- Selecciona un producto --", htmlAttributes: new { @class = "form-control-custom", @required = "required" })
+                    @Html.ValidationMessageFor(model => model.ProductoId, "", new { @class = "text-danger" })
+                </div>
+
+                <!-- Selección de Tipo de Movimiento (Desplegable) -->
+                <div class="mb-4">
+                    <label class="form-label-custom">Tipo de Movimiento</label>
+                    <select name="Tipo" class="form-control-custom" required>
+                        <option value="" disabled selected>-- Selecciona tipo --</option>
+                        <option value="Entrada">Entrada</option>
+                        <option value="Salida">Salida</option>
+                    </select>
+                    @Html.ValidationMessageFor(model => model.TipoMovimiento, "", new { @class = "text-danger" })
+                </div>
+
+                <!-- Cantidad (Solo números enteros positivos >= 1) -->
+                <div class="mb-4">
+                    <label class="form-label-custom">Cantidad</label>
+                    <input type="number" name="Cantidad" class="form-control-custom" min="1" step="1" placeholder="Ej. 5" required />
+                    @Html.ValidationMessageFor(model => model.Cantidad, "", new { @class = "text-danger" })
+                </div>
+
+                <!-- Botones -->
+                <div class="mt-4 pt-2 d-flex align-items-center">
+                    <button type="submit" class="btn-green-submit">Registrar</button>
+                    <a href="@Url.Action("Index")" class="btn-cancel">Cancelar</a>
+                </div>
+            </div>
+        }
+    </div>
+</div>

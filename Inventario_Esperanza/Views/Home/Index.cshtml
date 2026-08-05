@@ -1,0 +1,367 @@
+﻿@{
+    ViewBag.Title = "Dashboard";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abarrotes La Esperanza - Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-[#f2f0e8] min-h-screen text-slate-800 font-sans flex flex-col relative">
+
+    <!-- BARRA SUPERIOR (HEADER) -->
+    <header class="w-full bg-white border-b border-slate-200 flex items-center justify-between h-16 z-30">
+
+        <!-- Bloque Verde Superior (Logo + Menú Toggle) -->
+        <div class="bg-[#2b4c27] text-white h-full px-4 flex items-center justify-between w-64 shrink-0 relative">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="toggleMenu()">
+                <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                    <i data-lucide="box" class="w-5 h-5 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-xs leading-tight">Abarrotes La ...</h1>
+                    <p class="text-[10px] text-emerald-200">Sistema de inventario</p>
+                </div>
+            </div>
+
+            <!-- Botón Hamburguesa -->
+            <button onclick="toggleMenu()" class="text-white/80 hover:text-white p-1 rounded-md hover:bg-white/10 transition-colors">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+
+            <!-- MENÚ DESPLEGABLE (Dropdown al dar clic) -->
+            <div id="dropdownMenu" class="hidden absolute top-full left-0 w-64 bg-[#2b4c27] text-white shadow-xl rounded-b-xl overflow-hidden border-t border-emerald-800/50 z-50">
+                <nav class="p-2 space-y-1 text-xs">
+                    <a href="@Url.Action("Index", "Home")" class="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-white/15 text-white font-semibold">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard
+                    </a>
+                    <a href="@Url.Action("Productos", "Home")" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-emerald-100 font-medium transition-colors">
+                        <i data-lucide="box" class="w-4 h-4"></i> Productos
+                    </a>
+                    <a href="@Url.Action("Movimientos", "Home")" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-emerald-100 font-medium transition-colors">
+                        <i data-lucide="arrow-left-right" class="w-4 h-4"></i> Movimientos
+                    </a>
+                    <a href="@Url.Action("Index", "Proveedores")" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-emerald-100 font-medium transition-colors">
+                        <i data-lucide="users" class="w-4 h-4"></i> Proveedores
+                    </a>
+                    <a href="@Url.Action("Index", "Categorias")" class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-white/10 text-emerald-100 font-medium transition-colors">
+                        <i data-lucide="folder-tree" class="w-4 h-4"></i> Categorías
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Título principal y Datos del Header Derecha -->
+        <div class="flex-1 px-6 flex items-center justify-between">
+            <h2 class="text-xl font-bold text-slate-900">Dashboard</h2>
+
+            <div class="flex items-center gap-4">
+                <span class="text-xs font-medium text-slate-500">23 jun 2026</span>
+
+                <button class="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 text-orange-600 border border-orange-200 rounded-xl text-xs font-semibold">
+                    <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                    4 alertas
+                </button>
+
+                <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                    <div class="w-8 h-8 bg-slate-200 rounded-full flex items-center justify-center font-bold text-slate-600 text-xs">
+                        A
+                    </div>
+                    <div class="text-left leading-tight">
+                        <p class="text-xs font-bold text-slate-800">Administrador</p>
+                        <p class="text-[10px] text-slate-400">Admin</p>
+                    </div>
+                    <a href="@Url.Action("Login", "Account")" class="text-slate-400 hover:text-slate-600 ml-1" title="Cerrar sesión">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 p-6 space-y-6 overflow-y-auto">
+
+        <!-- Tarjetas de Métricas Resumen -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Productos -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <div class="w-9 h-9 bg-slate-100 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="box" class="w-5 h-5 text-slate-600"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900">13</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Total productos</p>
+            </div>
+
+            <!-- Con alerta de stock -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm relative">
+                <span class="absolute top-4 right-4 bg-orange-100 text-orange-700 text-[10px] font-bold px-2 py-0.5 rounded-md">riesgo</span>
+                <div class="w-9 h-9 bg-orange-50 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="alert-triangle" class="w-5 h-5 text-orange-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900">4</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Con alerta de stock</p>
+            </div>
+
+            <!-- Valor inventario (compra) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="trending-down" class="w-5 h-5 text-blue-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900">$8,447.50</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Valor inventario (compra)</p>
+            </div>
+
+            <!-- Valor inventario (venta) -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center mb-3">
+                    <i data-lucide="trending-up" class="w-5 h-5 text-emerald-500"></i>
+                </div>
+                <p class="text-3xl font-bold text-slate-900">$11,361.00</p>
+                <p class="text-xs text-slate-500 font-medium mt-1">Valor inventario (venta)</p>
+            </div>
+        </div>
+
+        <!-- Sección Media: Categorías y Últimos Movimientos -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Por Categoría -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="tag" class="w-4 h-4 text-slate-500"></i>
+                    <h3 class="font-bold text-slate-800 text-sm">Por categoría</h3>
+                </div>
+
+                <div class="space-y-3.5 text-xs">
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Granos y cereales</span>
+                            <span class="text-slate-500">3 / 23%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-amber-500 h-full rounded-full" style="width: 23%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-blue-500"></span> Lácteos</span>
+                            <span class="text-slate-500">2 / 15%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-blue-500 h-full rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Bebidas</span>
+                            <span class="text-slate-500">2 / 15%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-sky-400 h-full rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Enlatados</span>
+                            <span class="text-slate-500">2 / 15%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-indigo-500 h-full rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-fuchsia-500"></span> Limpieza</span>
+                            <span class="text-slate-500">2 / 15%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-fuchsia-500 h-full rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between font-medium mb-1">
+                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-orange-500"></span> Botanas</span>
+                            <span class="text-slate-500">2 / 15%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="bg-orange-500 h-full rounded-full" style="width: 15%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimos Movimientos -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-5 border border-slate-100 shadow-sm">
+                <div class="flex items-center gap-2 mb-4">
+                    <i data-lucide="bar-chart-2" class="w-4 h-4 text-slate-500"></i>
+                    <h3 class="font-bold text-slate-800 text-sm">Últimos movimientos</h3>
+                </div>
+
+                <div class="divide-y divide-slate-100 text-xs">
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Leche entera 1L</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-6</p>
+                            <p class="text-[11px] text-slate-400">25 jun 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Papas fritas 45g</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-10</p>
+                            <p class="text-[11px] text-slate-400">25 jun 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Azúcar estándar 1kg</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-4</p>
+                            <p class="text-[11px] text-slate-400">25 jun 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Arroz blanco 1kg</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-8</p>
+                            <p class="text-[11px] text-slate-400">24 jun 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Agua purificada 500ml</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-15</p>
+                            <p class="text-[11px] text-slate-400">24 jun 2026</p>
+                        </div>
+                    </div>
+
+                    <div class="py-2.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-6 h-6 bg-red-100 text-red-500 rounded-full flex items-center justify-center font-bold text-xs">-</div>
+                            <div>
+                                <p class="font-bold text-slate-800">Sardinas en tomate 215g</p>
+                                <p class="text-[11px] text-slate-400">Venta mostrador</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="font-bold text-red-500">-5</p>
+                            <p class="text-[11px] text-slate-400">24 jun 2026</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Productos con Stock Crítico -->
+        <div class="bg-orange-50/50 border border-orange-200/60 rounded-2xl p-5">
+            <div class="flex items-center gap-2 mb-3">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-orange-600"></i>
+                <h3 class="font-bold text-orange-950 text-xs">Productos con stock crítico</h3>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div class="bg-white p-3 rounded-xl border border-orange-100 flex justify-between items-center shadow-sm">
+                    <div>
+                        <p class="font-bold text-slate-800">Queso Oaxaca 400g</p>
+                        <p class="text-[11px] text-slate-400">LAC-002</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-orange-600 text-sm">12</span>
+                        <p class="text-[10px] text-slate-400">mín. 15</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border border-orange-100 flex justify-between items-center shadow-sm">
+                    <div>
+                        <p class="font-bold text-slate-800">Frijol negro 1kg</p>
+                        <p class="text-[11px] text-slate-400">GRA-002</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-orange-600 text-sm">9</span>
+                        <p class="text-[10px] text-slate-400">mín. 15</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-3 rounded-xl border border-orange-100 flex justify-between items-center shadow-sm">
+                    <div>
+                        <p class="font-bold text-slate-800">Refresco cola 600ml</p>
+                        <p class="text-[11px] text-slate-400">BEB-002</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-orange-600 text-sm">7</span>
+                        <p class="text-[10px] text-slate-400">mín. 24</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script para inicializar iconos y desplegar el menú -->
+    <script>
+        lucide.createIcons();
+
+        function toggleMenu() {
+            const menu = document.getElementById('dropdownMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Cerrar el menú si se da clic fuera de él
+        document.addEventListener('click', function (event) {
+            const menu = document.getElementById('dropdownMenu');
+            const button = event.target.closest('button');
+            const logo = event.target.closest('.cursor-pointer');
+
+            if (!menu.contains(event.target) && !button && !logo) {
+                menu.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

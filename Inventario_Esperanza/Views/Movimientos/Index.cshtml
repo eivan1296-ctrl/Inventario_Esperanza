@@ -1,0 +1,218 @@
+﻿@model IEnumerable<Inventario_Esperanza.Models.Movimiento>
+
+@{
+    ViewBag.Title = "Movimientos de Inventario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Estilos para igualar el diseño de la maqueta y dar margen a las orillas -->
+<style>
+    /* Envoltura general con margen interno a las orillas */
+    .page-container {
+        padding: 24px 40px;
+    }
+
+    /* Tarjetas de Resumen superiores */
+    .card-kpi {
+        border-radius: 12px;
+        padding: 16px 24px;
+        border: 1px solid transparent;
+        background-color: #ffffff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        min-width: 160px;
+    }
+
+    .card-kpi-entrada {
+        border-color: #a7f3d0;
+        background-color: #f0fdf4;
+    }
+
+    .card-kpi-salida {
+        border-color: #fecdd3;
+        background-color: #fff1f2;
+    }
+
+    .card-kpi .number-green {
+        color: #059669;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .card-kpi .number-red {
+        color: #e11d48;
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .card-kpi .label-green {
+        color: #059669;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .card-kpi .label-red {
+        color: #e11d48;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* Botón Registrar Movimiento estilo verde corporativo */
+    .btn-dark-green {
+        background-color: #223e32;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-weight: 600;
+        border: none;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.2s ease;
+    }
+
+        .btn-dark-green:hover {
+            background-color: #162a22;
+            color: #ffffff;
+        }
+
+    /* Tabla estilo Maqueta */
+    .table-custom {
+        background-color: #ffffff;
+        border-radius: 8px;
+        overflow: hidden;
+        border-collapse: separate;
+        border-spacing: 0;
+        width: 100%;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .table-custom thead th {
+            background-color: #f3f7f4;
+            color: #6b7280;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 14px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .table-custom tbody td {
+            padding: 14px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+            font-size: 0.9rem;
+            color: #374151;
+        }
+
+    /* Etiquetas de Entrada / Salida */
+    .badge-salida {
+        background-color: #ffe4e6;
+        color: #e11d48;
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    .badge-entrada {
+        background-color: #d1fae5;
+        color: #059669;
+        border-radius: 20px;
+        padding: 4px 14px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+    }
+
+    /* Colores para Cantidades */
+    .text-red-bold {
+        color: #dc2626;
+        font-weight: 700;
+    }
+
+    .text-green-bold {
+        color: #16a34a;
+        font-weight: 700;
+    }
+</style>
+
+<!-- Contenedor general que despega los elementos de la orilla -->
+<div class="page-container">
+
+    <!-- Sección Superior: Tarjetas de Totales + Botón Registrar -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex gap-3">
+            <!-- Tarjeta Entradas -->
+            <div class="card-kpi card-kpi-entrada">
+                <h3 class="number-green">+@(ViewBag.EntradasTotales ?? 0)</h3>
+                <p class="label-green">Entradas totales</p>
+            </div>
+            <!-- Tarjeta Salidas -->
+            <div class="card-kpi card-kpi-salida">
+                <h3 class="number-red">-@(ViewBag.SalidasTotales ?? 0)</h3>
+                <p class="label-red">Salidas totales</p>
+            </div>
+        </div>
+
+        <!-- Botón Registrar Movimiento -->
+        <a href="@Url.Action("Crear", "Movimientos")" class="btn-dark-green">
+            + Registrar movimiento
+        </a>
+    </div>
+
+    <!-- Tabla de Historial de Movimientos -->
+    <div class="table-responsive">
+        <table class="table table-custom align-middle">
+            <thead>
+                <tr>
+                    <th>FECHA</th>
+                    <th>PRODUCTO</th>
+                    <th>TIPO</th>
+                    <th>CANTIDAD</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        bool esEntrada = item.TipoMovimiento == "Entrada";
+                        <tr>
+                            <td>@(item.Fecha.HasValue ? item.Fecha.Value.ToString("dd MMM. yyyy HH:mm") : "Sin fecha")</td>
+                            <td><strong>@(item.Producto != null ? item.Producto.Nombre : "Producto #" + item.ProductoId)</strong></td>
+                            <td>
+                                @if (esEntrada)
+                                {
+                                    <span class="badge-entrada">↗ Entrada</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-salida">↘ Salida</span>
+                                }
+                            </td>
+                            <td class="@(esEntrada ? "text-green-bold" : "text-red-bold")">
+                                @(esEntrada ? "+" : "-")@item.Cantidad
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            No hay movimientos registrados.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>

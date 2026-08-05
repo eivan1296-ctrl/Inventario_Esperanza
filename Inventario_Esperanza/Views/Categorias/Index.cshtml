@@ -1,0 +1,86 @@
+﻿@model IEnumerable<Inventario_Esperanza.Models.Categoria>
+
+@{
+    ViewBag.Title = "Categorías";
+}
+
+<div class="container-fluid px-4 py-3" style="max-width: 900px; margin-left: 0;">
+
+    <!-- Formulario: Nueva categoría -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-body p-4">
+            <h6 class="fw-bold text-dark mb-3">Nueva categoría</h6>
+
+            <form action="Create" method="post">
+                <div class="row g-3 align-items-end">
+
+                    <!-- Campo Nombre -->
+                    <div class="col-md-9">
+                        <label class="form-label small text-muted mb-1">Nombre</label>
+                        <input type="text" name="Nombre" class="form-control border-0 bg-light rounded-3" placeholder="Ej. Carnes frías" required />
+                    </div>
+
+                    <!-- Botón Agregar -->
+                    <div class="col-md-3">
+                        <button type="submit" class="btn text-white w-100 py-2 fw-bold rounded-3" style="background-color: #1c3d23;">
+                            <i class="bi bi-plus-lg me-1"></i> Agregar
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Categorías -->
+    <div class="card border-0 shadow-sm rounded-4 bg-white">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle mb-0">
+                    <thead>
+                        <tr class="text-muted small text-uppercase">
+                            <th style="width: 40%;">CATEGORÍA</th>
+                            <th style="width: 30%;">PRODUCTOS</th>
+                            <th class="text-end" style="width: 30%;">VALOR INVENTARIO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var item in Model)
+                            {
+                                var cantidadProductos = item.Productos != null ? item.Productos.Count : 0;
+                                var valorInventario = item.Productos != null ? item.Productos.Sum(p => Convert.ToDecimal(p.PrecioVenta) * Convert.ToDecimal(p.Stock)) : 0m;
+
+                                <tr class="border-top">
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <span class="rounded-circle me-2 d-inline-block"
+                                                  style="width: 10px; height: 10px; background-color: #0d6efd;"></span>
+                                            <span class="fw-bold text-dark">@item.Nombre</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-secondary py-3">
+                                        @cantidadProductos productos
+                                    </td>
+                                    <td class="text-end fw-bold text-dark py-3">
+                                        $@valorInventario.ToString("N2")
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">
+                                    No hay categorías registradas.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
